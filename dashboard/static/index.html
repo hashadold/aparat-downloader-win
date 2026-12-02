@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>داشبورد دانلود آپارات</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --card: #ffffff; --text: #1b2330; --muted: #6a7587; --line: #e3e8f0;
+    --accent: #2563eb; --accent-soft: #e6eefe; --ok: #16a34a; --ok-soft: #e3f6ea;
+    --err: #dc2626; --err-soft: #fde8e8; --warn: #d97706; --warn-soft: #fdf1dc;
+    --bar: #e6ebf3; --shadow: 0 1px 2px rgba(20,30,50,.06), 0 4px 14px rgba(20,30,50,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #171e28; --text: #e7ecf3; --muted: #93a0b4; --line: #263140;
+      --accent: #5b8cff; --accent-soft: #1d2a47; --ok: #3ccf74; --ok-soft: #14301f;
+      --err: #ff6b6b; --err-soft: #3a1b1b; --warn: #f0a93a; --warn-soft: #3a2c14;
+      --bar: #263140; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.7 "Segoe UI", Tahoma, Arial, sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 16px; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 12px 0; flex-wrap: wrap; }
+  .top h1 { font-size: 18px; margin: 0; flex: 1; }
+  .pill { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 12px; font-size: 13px; white-space: nowrap; }
+  nav { display: flex; gap: 4px; padding-bottom: 8px; overflow-x: auto; }
+  nav button { background: none; border: 0; padding: 7px 16px; border-radius: 10px; cursor: pointer; color: var(--muted); white-space: nowrap; }
+  nav button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  main { padding: 18px 0 60px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 16px; margin-bottom: 14px; }
+  .btn { background: var(--accent); color: #fff; border: 0; border-radius: 9px; padding: 7px 16px; cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn.danger { background: transparent; color: var(--err); border: 1px solid var(--err); }
+  .btn.sm { padding: 3px 11px; font-size: 13px; }
+  input[type=text], input[type=number], select, textarea {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 7px 11px; width: 100%;
+  }
+  textarea { min-height: 84px; resize: vertical; direction: ltr; text-align: left; }
+  label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 3px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  .row > * { flex: 1; min-width: 160px; }
+  .row > .auto { flex: 0 0 auto; min-width: 0; }
+  .muted { color: var(--muted); }
+  .empty { text-align: center; padding: 50px 10px; color: var(--muted); }
+  .bar { height: 8px; background: var(--bar); border-radius: 99px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
+  .bar.ok > i { background: var(--ok); }
+  .bar.err > i { background: var(--err); }
+  .chip { display: inline-block; border-radius: 99px; padding: 0 10px; font-size: 12px; white-space: nowrap; background: var(--bar); color: var(--muted); }
+  .chip.downloading, .chip.capturing { background: var(--accent-soft); color: var(--accent); }
+  .chip.done { background: var(--ok-soft); color: var(--ok); }
+  .chip.error { background: var(--err-soft); color: var(--err); }
+  .chip.cancelled { background: var(--warn-soft); color: var(--warn); }
+  .job-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .job-head h3 { margin: 0; font-size: 16px; flex: 1; min-width: 200px; word-break: break-word; }
+  .meta { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 13px; margin: 6px 0 10px; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .vlist { margin-top: 12px; border-top: 1px solid var(--line); }
+  .vrow { display: grid; grid-template-columns: 1fr minmax(150px, 260px) auto; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .vrow:last-child { border-bottom: 0; }
+  .vtitle { word-break: break-word; }
+  .vsub { font-size: 12px; color: var(--muted); direction: ltr; text-align: right; }
+  .verr { grid-column: 1 / -1; color: var(--err); font-size: 12px; direction: ltr; text-align: left; }
+  .vact { display: flex; gap: 4px; }
+  @media (max-width: 640px) { .vrow { grid-template-columns: 1fr; } }
+  .pick { max-height: 380px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; }
+  .pick label { display: flex; gap: 10px; align-items: center; padding: 6px 12px; margin: 0; color: var(--text); font-size: 14px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .pick label:last-child { border-bottom: 0; }
+  .pick input { width: auto; }
+  .check { display: flex; gap: 8px; align-items: center; margin-top: 8px; color: var(--text); font-size: 14px; }
+  .check input { width: auto; }
+  .lib-file { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .lib-file:last-child { border-bottom: 0; }
+  .lib-file .name { flex: 1; word-break: break-word; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 20px; border-radius: 10px; z-index: 30; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.72); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal .box { background: var(--card); border-radius: 14px; padding: 12px; width: min(960px, 100%); }
+  .modal video { width: 100%; max-height: 74vh; background: #000; border-radius: 8px; }
+  .modal .mh { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .modal .mh b { flex: 1; word-break: break-word; }
+  a.btn { text-decoration: none; display: inline-block; }
+  .hidden { display: none !important; }
+  a { color: var(--accent); }
+  .chan { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .dur { margin-inline-start: auto; color: var(--muted); font-size: 12px; direction: ltr; }
+  .ltr { direction: ltr; unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>داشبورد دانلود آپارات</h1>
+      <span class="pill" id="offline" style="display:none; background:var(--err-soft); color:var(--err)">سرور در دسترس نیست</span>
+      <span class="pill" id="sched" style="display:none; background:var(--warn-soft); color:var(--warn)">منتظر بازه زمانی مجاز</span>
+      <span class="pill ltr" id="speed">0 KB/s</span>
+      <span class="pill" id="active">۰ فعال</span>
+      <button class="btn ghost sm" id="pauseBtn">توقف صف</button>
+      <button class="btn ghost sm" id="openRoot">پوشه دانلودها</button>
+    </div>
+    <nav id="tabs">
+      <button data-tab="downloads" class="on">دانلودها</button>
+      <button data-tab="add">افزودن</button>
+      <button data-tab="library">کتابخانه</button>
+      <button data-tab="settings">تنظیمات</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Downloads -->
+  <section id="tab-downloads"></section>
+
+  <!-- Add -->
+  <section id="tab-add" class="hidden">
+    <div class="card">
+      <label for="urlInput">لینک ویدیو، پلی‌لیست یا کانال آپارات (یا چند لینک ویدیو، هر کدام در یک خط)</label>
+      <textarea id="urlInput" placeholder="https://www.aparat.com/playlist/123456"></textarea>
+      <div class="row" style="margin-top:10px">
+        <div class="auto"><button class="btn" id="inspectBtn">بررسی لینک</button></div>
+        <div class="muted" id="inspectMsg"></div>
+      </div>
+    </div>
+    <div class="card hidden" id="previewCard">
+      <div id="chanLine" class="muted chan hidden" style="margin-bottom:10px"></div>
+      <div class="row">
+        <div><label>نام پوشه (برای هر پلی‌لیست جدا ساخته می‌شود)</label><input type="text" id="folderInput"></div>
+        <div><label>کیفیت</label>
+          <select id="qualitySel">
+            <option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option>
+            <option value="360">360p</option><option value="240">240p</option><option value="0">بهترین کیفیت</option>
+          </select>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="numbered"> شماره‌گذاری فایل‌ها به ترتیب پلی‌لیست (مثل 01 و 02 و ...)</label>
+      <div class="row" style="margin-top:12px; align-items:center">
+        <div class="muted" id="pickCount"></div>
+        <div class="auto"><button class="btn ghost sm" id="selAll">انتخاب همه</button></div>
+        <div class="auto"><button class="btn ghost sm" id="selNone">هیچ‌کدام</button></div>
+      </div>
+      <div class="pick" id="pickList"></div>
+      <button class="btn" id="startBtn">افزودن به صف دانلود</button>
+    </div>
+  </section>
+
+  <!-- Library -->
+  <section id="tab-library" class="hidden"></section>
+
+  <!-- Settings -->
+  <section id="tab-settings" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div style="flex:2"><label>پوشه ذخیره‌سازی (مسیر کامل یا نسبی)</label><input type="text" id="setDir" dir="ltr"></div>
+        <div><label>تعداد دانلود همزمان (۱ تا ۴)</label><input type="number" id="setPar" min="1" max="4"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div><label>حداقل حجم فایل معتبر (مگابایت) — کوچک‌تر یعنی تبلیغ/ناقص</label><input type="number" id="setMin" min="0" step="0.5"></div>
+        <div><label>کیفیت پیش‌فرض</label>
+          <select id="setQ">
+            <option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option>
+            <option value="360">360p</option><option value="240">240p</option><option value="0">بهترین کیفیت</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div><label>محدودیت سرعت هر دانلود (KB/s) — ۰ یعنی بدون محدودیت</label><input type="number" id="setLimit" min="0" step="50"></div>
+        <div class="auto"><label class="check" style="margin:22px 0 0"><input type="checkbox" id="setSched"> دانلود فقط در بازه زمانی مجاز</label></div>
+        <div><label>از ساعت (۰ تا ۲۳)</label><input type="number" id="setFrom" min="0" max="23"></div>
+        <div><label>تا ساعت (۰ تا ۲۳)</label><input type="number" id="setTo" min="0" max="23"></div>
+      </div>
+      <p class="muted" style="margin:8px 0 0">مثلاً از ۲۳ تا ۶ یعنی فقط شب‌ها دانلود شود. بیرون از بازه، دانلودهای جدید در صف منتظر می‌مانند (دانلودهای در حال انجام ادامه می‌یابند).</p>
+      <div class="actions"><button class="btn" id="saveSet">ذخیره تنظیمات</button></div>
+    </div>
+    <div class="card">
+      <b>به‌روزرسانی yt-dlp</b>
+      <p class="muted" style="margin:4px 0 10px">اگر دانلودها بعد از تغییر سایت آپارات خطا دادند، اول این را امتحان کنید. بعد از به‌روزرسانی برنامه را یک بار ببندید و دوباره اجرا کنید.</p>
+      <button class="btn ghost" id="updBtn">به‌روزرسانی</button>
+      <pre id="updOut" dir="ltr" class="muted" style="white-space:pre-wrap; margin:10px 0 0"></pre>
+    </div>
+    <div class="card">
+      <b>خروج از برنامه</b>
+      <p class="muted" style="margin:4px 0 10px">سرور را کامل می‌بندد. دانلودهای در حال انجام متوقف می‌شوند و بعداً با «تلاش دوباره» ادامه می‌یابند. (وقتی برنامه با اجرای خودکار ویندوز و بدون پنجره بالا آمده، فقط از همین‌جا بسته می‌شود.)</p>
+      <button class="btn danger" id="quitBtn">بستن سرور</button>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) { if (kid == null || kid === false) continue; e.append(kid.nodeType ? kid : document.createTextNode(kid)); }
+  return e;
+}
+async function api(path, method = "GET", body) {
+  const r = await fetch(path, { method, headers: Object.assign({ "X-Dash": "1" }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
+  let data = {}; try { data = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+  return data;
+}
+const fmtSize = b => !b ? "—" : b >= 1073741824 ? (b / 1073741824).toFixed(2) + " GB" : (b / 1048576).toFixed(1) + " MB";
+const fmtSpeed = b => !b ? "0 KB/s" : b >= 1048576 ? (b / 1048576).toFixed(2) + " MB/s" : Math.round(b / 1024) + " KB/s";
+const safeUrl = u => typeof u === "string" && /^https:\/\/www\.aparat\.com\//.test(u);
+const linkEl = (url, text) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text });
+const fmtDur = s => s == null ? "" : (s >= 3600 ? Math.floor(s / 3600) + ":" : "") + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+const fmtEta = s => s == null ? "" : String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+function toast(msg) { const t = el("div", { class: "toast", text: msg }); document.body.append(t); setTimeout(() => t.remove(), 2600); }
+const STATUS = { queued: "در صف", capturing: "دریافت لینک…", downloading: "در حال دانلود", done: "انجام شد", error: "خطا", cancelled: "لغو شد" };
+const QLABEL = q => q ? q + "p" : "بهترین کیفیت";
+
+function vTitle(v) {
+  if (v.title) return v.title;
+  if (v.file) {
+    let n = v.file.split("/").pop().replace(/\.[^.]+$/, "").replace(/\s*\[[^\]]+\]\s*$/, "").replace(/^\d+\s-\s/, "");
+    if (n) return n;
+  }
+  return v.id;
+}
+
+/* ---------- state / tabs ---------- */
+let S = { jobs: [], settings: {}, paused: false, speed: 0, active: 0 };
+let tab = "downloads";
+const expanded = new Set();
+
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  tab = b.dataset.tab;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + tab));
+  if (tab === "downloads") renderJobs();
+  if (tab === "library") loadLibrary();
+  if (tab === "settings") fillSettings();
+  if (tab === "add") applyDefaults();
+});
+function gotoTab(name) { document.querySelector(`#tabs button[data-tab="${name}"]`).click(); }
+
+/* ---------- header ---------- */
+function renderHeader() {
+  $("#speed").textContent = fmtSpeed(S.speed);
+  $("#active").textContent = S.active + " فعال";
+  $("#sched").style.display = S.schedule_waiting ? "" : "none";
+  $("#pauseBtn").textContent = S.paused ? "ادامه صف" : "توقف صف";
+}
+$("#pauseBtn").onclick = async () => { await api("/api/queue/pause", "POST", { paused: !S.paused }); poll(); };
+$("#openRoot").onclick = () => openFolder("");
+async function openFolder(f) { try { await api("/api/open", "POST", { folder: f }); } catch (e) { toast(e.message); } }
+
+/* ---------- downloads tab ---------- */
+function jobStats(job) {
+  const c = { total: job.videos.length, done: 0, bad: 0, active: 0, queued: 0, pct: 0 };
+  for (const v of job.videos) {
+    if (v.status === "done") { c.done++; c.pct += 100; }
+    else { c.pct += v.pct || 0; if (v.status === "error" || v.status === "cancelled") c.bad++; else if (v.status === "queued") c.queued++; else c.active++; }
+  }
+  c.pct = c.total ? c.pct / c.total : 0;
+  return c;
+}
+function videoRow(job, v) {
+  const busy = v.status === "capturing" || v.status === "downloading";
+  const sub = [];
+  if (v.status === "downloading") { if (v.total) sub.push(((v.done || 0) / 1048576).toFixed(1) + " / " + fmtSize(v.total)); sub.push(fmtSpeed(v.speed)); if (v.eta != null) sub.push("ETA " + fmtEta(v.eta)); }
+  if (v.status === "done") { sub.push(fmtSize(v.size)); if (v.quality) sub.push(v.quality + "p"); if (v.skipped) sub.push("از قبل موجود بود"); }
+  const barCls = v.status === "done" ? "ok" : v.status === "error" ? "err" : "";
+  return el("div", { class: "vrow" },
+    el("div", {}, el("div", { class: "vtitle" }, (v.prefix || "") + vTitle(v)), el("span", { class: "chip " + v.status, text: STATUS[v.status] || v.status })),
+    el("div", {}, el("div", { class: "bar " + barCls }, el("i", { style: `width:${v.status === "done" ? 100 : (v.pct || 0)}%` })), el("div", { class: "vsub", text: sub.join("  ·  ") })),
+    el("div", { class: "vact" },
+      v.status === "done" && el("button", { class: "btn sm", onclick: () => play(v.file, vTitle(v)) }, "پخش"),
+      (v.status === "error" || v.status === "cancelled") && el("button", { class: "btn ghost sm", onclick: () => act(`/api/jobs/${job.id}/videos/${v.id}/retry`) }, "تلاش دوباره"),
+      (busy || v.status === "queued") && el("button", { class: "btn danger sm", onclick: () => act(`/api/jobs/${job.id}/videos/${v.id}/cancel`) }, "لغو")),
+    v.error && el("div", { class: "verr", text: v.error }));
+}
+function jobCard(job) {
+  const c = jobStats(job), open = expanded.has(job.id);
+  const barCls = c.done === c.total ? "ok" : "";
+  return el("div", { class: "card" },
+    el("div", { class: "job-head" }, el("h3", { text: job.title }), el("span", { class: "chip", text: "کیفیت: " + QLABEL(job.quality) })),
+    el("div", { class: "meta" },
+      el("span", { text: "پوشه: " + job.folder }),
+      job.channel && safeUrl(job.channel.url) ? el("span", {}, "کانال: ", linkEl(job.channel.url, job.channel.name || job.channel.url)) : null,
+      safeUrl(job.source_url) ? el("span", {}, linkEl(job.source_url, job.kind === "video" ? "صفحه ویدیو در آپارات" : "صفحه پلی‌لیست در آپارات")) : null,
+      el("span", { text: `${c.done} از ${c.total} انجام شد` }),
+      c.active ? el("span", { text: c.active + " در حال کار" }) : null,
+      c.queued ? el("span", { text: c.queued + " در صف" }) : null,
+      c.bad ? el("span", { style: "color:var(--err)", text: c.bad + " ناموفق/لغو" }) : null),
+    el("div", { class: "bar " + barCls }, el("i", { style: `width:${c.pct}%` })),
+    el("div", { class: "actions" },
+      el("button", { class: "btn ghost sm", onclick: () => { open ? expanded.delete(job.id) : expanded.add(job.id); renderJobs(); } }, open ? "بستن لیست" : "نمایش ویدیوها"),
+      el("button", { class: "btn ghost sm", onclick: () => openFolder(job.folder) }, "باز کردن پوشه"),
+      c.bad ? el("button", { class: "btn ghost sm", onclick: () => act(`/api/jobs/${job.id}/retry`) }, "تلاش دوباره ناموفق‌ها") : null,
+      (c.active || c.queued) ? el("button", { class: "btn danger sm", onclick: () => act(`/api/jobs/${job.id}/cancel`) }, "لغو همه") : null,
+      el("button", { class: "btn danger sm", onclick: () => {
+        if (!confirm("این مورد از لیست حذف شود؟")) return;
+        const withFiles = c.done > 0 && confirm("فایل‌های دانلودشده هم از دیسک پاک شوند؟\n(OK = پاک شوند، Cancel = فقط از لیست حذف شود)");
+        act(`/api/jobs/${job.id}` + (withFiles ? "?files=1" : ""), "DELETE");
+      } }, "حذف")),
+    open ? el("div", { class: "vlist" }, job.videos.map(v => videoRow(job, v))) : null);
+}
+let expandNewest = false;
+function renderJobs() {
+  if (expandNewest && S.jobs.length) { expanded.add(S.jobs[0].id); expandNewest = false; }
+  const box = $("#tab-downloads");
+  if (!S.jobs.length) {
+    box.replaceChildren(el("div", { class: "empty" }, el("p", { text: "هنوز دانلودی ثبت نشده." }), el("button", { class: "btn", onclick: () => gotoTab("add") }, "افزودن پلی‌لیست یا ویدیو")));
+    return;
+  }
+  const anyDone = S.jobs.some(j => j.videos.every(v => v.status === "done"));
+  const kids = [];
+  if (anyDone) kids.push(el("div", { class: "actions", style: "margin:0 0 12px" }, el("button", { class: "btn ghost sm", onclick: () => act("/api/jobs/clear-done") }, "پاک‌سازی لیست انجام‌شده‌ها")));
+  box.replaceChildren(...kids, ...S.jobs.map(jobCard));
+}
+async function act(path, method = "POST") { try { await api(path, method); } catch (e) { toast(e.message); } poll(); }
+
+async function poll() {
+  try {
+    S = await api("/api/state");
+    $("#offline").style.display = "none";
+    renderHeader();
+    if (tab === "downloads") renderJobs();
+  } catch (e) { $("#offline").style.display = ""; }
+}
+setInterval(poll, 1000); poll();
+
+/* ---------- add tab ---------- */
+let preview = null;
+function applyDefaults() { if (S.settings.default_quality != null && !preview) $("#qualitySel").value = String(S.settings.default_quality); }
+$("#inspectBtn").onclick = async () => {
+  const text = $("#urlInput").value.trim();
+  if (!text) return;
+  const ids = [...new Set([...text.matchAll(/aparat\.com\/v\/([\w-]+)/g)].map(m => m[1]))];
+  const msg = $("#inspectMsg"), btn = $("#inspectBtn");
+  try {
+    if (ids.length >= 2) {
+      preview = { kind: "links", title: "", source_url: "", videos: ids.map((id, i) => ({ index: i + 1, id, title: "" })) };
+    } else {
+      const url = (text.match(/https?:\/\/\S+/) || [])[0];
+      if (!url) throw new Error("لینک معتبر پیدا نشد");
+      btn.disabled = true; msg.textContent = "در حال خواندن صفحه… (برای پلی‌لیست‌های بزرگ ممکن است تا یک دقیقه طول بکشد)";
+      preview = await api("/api/inspect", "POST", { url });
+    }
+    if (!preview.videos.length) throw new Error("هیچ ویدیویی پیدا نشد");
+    msg.textContent = "";
+    showPreview();
+  } catch (e) { msg.textContent = "خطا: " + e.message; preview = null; $("#previewCard").classList.add("hidden"); }
+  finally { btn.disabled = false; }
+};
+const STATIC_Q = [[1080, "1080p"], [720, "720p"], [480, "480p"], [360, "360p"], [240, "240p"], [0, "بهترین کیفیت"]];
+function setQualities(list) {
+  const sel = $("#qualitySel");
+  const opts = list && list.length
+    ? list.map(q => [q.height, q.height + "p" + (q.size ? " — " + q.size : "")]).concat([[0, "بهترین کیفیت"]])
+    : STATIC_Q;
+  sel.replaceChildren(...opts.map(([v, t]) => el("option", { value: String(v), text: t })));
+  const want = S.settings.default_quality ?? 720, vals = opts.map(o => o[0]);
+  const pick = vals.includes(want) ? want : (vals.filter(v => v && v <= want).sort((a, b) => b - a)[0] ?? vals[0]);
+  sel.value = String(pick);
+}
+function showPreview() {
+  const p = preview;
+  setQualities(p.qualities);
+  const cl = $("#chanLine"), ch = p.channel || {};
+  if (safeUrl(ch.url)) { cl.replaceChildren(el("span", { text: "کانال:" }), linkEl(ch.url, ch.name || ch.url), el("span", { class: "ltr", text: ch.url })); cl.classList.remove("hidden"); }
+  else { cl.replaceChildren(); cl.classList.add("hidden"); }
+  const last = (p.source_url.split("?")[0].split("/").filter(Boolean).pop()) || "aparat";
+  $("#folderInput").value = p.kind === "video" ? "تک ویدیوها" : p.kind === "links" ? "لینک‌های متفرقه" : (p.title || ("playlist-" + last));
+  $("#numbered").checked = p.kind === "playlist";
+  const list = $("#pickList");
+  list.replaceChildren(...p.videos.map(v => el("label", {}, el("input", { type: "checkbox", checked: true, "data-id": v.id, onchange: updateCount }), el("span", { text: v.index + ". " + (v.title || v.id) }), v.duration ? el("span", { class: "dur", text: fmtDur(v.duration) }) : null)));
+  $("#previewCard").classList.remove("hidden");
+  updateCount();
+}
+function updateCount() {
+  const n = document.querySelectorAll("#pickList input:checked").length;
+  let t = `${n} از ${preview.videos.length} ویدیو انتخاب شده`;
+  if (preview.reported_count && preview.reported_count !== preview.videos.length) t += ` (آپارات ${preview.reported_count} ویدیو برای این لیست گزارش کرده)`;
+  $("#pickCount").textContent = t;
+}
+$("#selAll").onclick = () => { document.querySelectorAll("#pickList input").forEach(i => i.checked = true); updateCount(); };
+$("#selNone").onclick = () => { document.querySelectorAll("#pickList input").forEach(i => i.checked = false); updateCount(); };
+$("#startBtn").onclick = async () => {
+  const ids = new Set([...document.querySelectorAll("#pickList input:checked")].map(i => i.dataset.id));
+  const videos = preview.videos.filter(v => ids.has(v.id));
+  if (!videos.length) return toast("حداقل یک ویدیو انتخاب کنید");
+  try {
+    await api("/api/jobs", "POST", { title: preview.title || $("#folderInput").value, kind: preview.kind, source_url: preview.source_url,
+      folder: $("#folderInput").value, channel: preview.channel || null, quality: +$("#qualitySel").value, numbered: $("#numbered").checked, videos });
+    toast(`${videos.length} ویدیو به صف اضافه شد`);
+    preview = null; $("#previewCard").classList.add("hidden"); $("#urlInput").value = "";
+    expandNewest = true; await poll(); gotoTab("downloads");
+  } catch (e) { toast(e.message); }
+};
+
+/* ---------- library tab ---------- */
+async function loadLibrary() {
+  const box = $("#tab-library");
+  try {
+    const lib = await api("/api/library");
+    if (!lib.groups.length) { box.replaceChildren(el("div", { class: "empty", text: "هنوز فایلی دانلود نشده." })); return; }
+    box.replaceChildren(
+      el("div", { class: "muted", style: "margin-bottom:10px", text: `مسیر: ${lib.root}  ·  مجموع حجم: ${fmtSize(lib.total)}` }),
+      ...lib.groups.map(g => el("div", { class: "card" },
+        el("div", { class: "job-head" }, el("h3", { text: g.folder || "(بدون پوشه)" }), el("span", { class: "chip", text: `${g.files.length} فایل · ${fmtSize(g.size)}` }),
+          el("button", { class: "btn ghost sm", onclick: () => openFolder(g.folder) }, "باز کردن پوشه")),
+        el("div", { style: "margin-top:8px" }, g.files.map(f => el("div", { class: "lib-file" },
+          el("div", { class: "name", text: f.name }), el("span", { class: "muted", text: fmtSize(f.size) }),
+          el("button", { class: "btn sm", onclick: () => play(f.rel, f.name) }, "پخش"),
+          el("a", { class: "btn ghost sm", href: fileUrl(f.rel), download: f.name }, "ذخیره"),
+          el("button", { class: "btn danger sm", onclick: async () => {
+            if (!confirm("این فایل از دیسک پاک شود؟\n" + f.name)) return;
+            try { await api("/api/files", "DELETE", { rel: f.rel }); toast("فایل حذف شد"); loadLibrary(); poll(); } catch (e) { toast(e.message); }
+          } }, "حذف")))))));
+  } catch (e) { box.replaceChildren(el("div", { class: "empty", text: "خطا: " + e.message })); }
+}
+const fileUrl = rel => "/files/" + rel.split("/").map(encodeURIComponent).join("/");
+
+/* ---------- player ---------- */
+function play(rel, title) {
+  const video = el("video", { controls: true, autoplay: true, src: fileUrl(rel) });
+  const close = () => { video.pause(); video.removeAttribute("src"); modal.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  const modal = el("div", { class: "modal", onclick: e => { if (e.target === modal) close(); } },
+    el("div", { class: "box" }, el("div", { class: "mh" }, el("b", { text: title }), el("button", { class: "btn ghost sm", onclick: close }, "بستن")), video));
+  document.addEventListener("keydown", onKey);
+  document.body.append(modal);
+}
+
+/* ---------- settings tab ---------- */
+function fillSettings() {
+  const s = S.settings;
+  $("#setDir").value = s.download_dir || ""; $("#setPar").value = s.parallel; $("#setMin").value = s.min_size_mb; $("#setQ").value = String(s.default_quality);
+  $("#setLimit").value = s.speed_limit_kbps || 0; $("#setSched").checked = !!s.schedule_enabled; $("#setFrom").value = s.schedule_start ?? 0; $("#setTo").value = s.schedule_end ?? 6;
+}
+$("#saveSet").onclick = async () => {
+  try {
+    await api("/api/settings", "POST", { download_dir: $("#setDir").value, parallel: +$("#setPar").value, min_size_mb: +$("#setMin").value, default_quality: +$("#setQ").value,
+      speed_limit_kbps: +$("#setLimit").value, schedule_enabled: $("#setSched").checked, schedule_start: +$("#setFrom").value, schedule_end: +$("#setTo").value });
+    toast("تنظیمات ذخیره شد"); poll();
+  } catch (e) { toast(e.message); }
+};
+$("#quitBtn").onclick = async () => {
+  if (!confirm("سرور بسته شود؟")) return;
+  try { await api("/api/shutdown", "POST"); } catch (e) {}
+  document.body.replaceChildren(el("div", { class: "empty", text: "سرور بسته شد. می‌توانید این صفحه را ببندید." }));
+};
+$("#updBtn").onclick = async () => {
+  const b = $("#updBtn"); b.disabled = true; $("#updOut").textContent = "در حال به‌روزرسانی…";
+  try { const r = await api("/api/update-ytdlp", "POST"); $("#updOut").textContent = (r.ok ? "OK\n" : "FAILED\n") + r.output + (r.ok ? "\n" + r.note : ""); }
+  catch (e) { $("#updOut").textContent = e.message; }
+  b.disabled = false;
+};
+</script>
+</body>
+</html>
